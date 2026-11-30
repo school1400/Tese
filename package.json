@@ -1,6 +1,6 @@
 {
   "name": "school-main-setia",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "private": true,
   "description": "Schoolyar with Persian Setia AI, offline analytics, local Ollama and cross-platform scaffolding",
   "scripts": {

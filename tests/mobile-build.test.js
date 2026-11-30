@@ -13,6 +13,14 @@ test('mobile build omits reports UI and report navigation',()=>{
 test('mobile build is synced with main offline AI and payroll modules',()=>{
   assert.equal(fs.readFileSync(path.join(root,'www','setia-core.js'),'utf8'),fs.readFileSync(path.join(root,'setia-core.js'),'utf8'));
   assert.equal(fs.readFileSync(path.join(root,'www','payroll-core.js'),'utf8'),fs.readFileSync(path.join(root,'payroll-core.js'),'utf8'));
-  assert.match(mobile,/APP_VER='1\.8\.0'/);
-  assert.match(mobile,/ui-polish-v180/);
+  assert.match(mobile,/APP_VER='1\.8\.1'/);
+  assert.match(mobile,/ui-polish-v181/);
+});
+
+test('new navigation titles and updated form contrast are present in mobile build',()=>{
+  assert.match(mobile,/داشبورد مدیر/);
+  assert.match(mobile,/مدیریت دانش‌آموزان/);
+  assert.match(mobile,/مدیریت کارکنان/);
+  assert.match(mobile,/background:#edf3ef!important/);
+  assert.match(mobile,/background:#fff!important;color:#172d22!important/);
 });
