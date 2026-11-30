@@ -1,0 +1,30 @@
+{
+  "name": "school-main-setia",
+  "version": "1.8.0",
+  "private": true,
+  "description": "Schoolyar with Persian Setia AI, offline analytics, local Ollama and cross-platform scaffolding",
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "cap:sync": "node prepare-mobile.cjs && cap sync",
+    "android": "cap open android",
+    "ios": "cap open ios",
+    "cap:add:android": "node prepare-mobile.cjs && cap add android",
+    "cap:add:ios": "node prepare-mobile.cjs && cap add ios",
+    "test": "node --test",
+    "pretest": "node prepare-mobile.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "electron-main.cjs",
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8",
+    "@capacitor/cli": "^7.0.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0"
+  }
+}
