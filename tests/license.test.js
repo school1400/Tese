@@ -21,3 +21,10 @@ test('Windows 7 legacy packaging targets both 32-bit and 64-bit Electron builds'
  const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
  assert.equal(pkg.devDependencies.electron,'22.3.27');assert.match(pkg.scripts['build:win'],/--ia32 --x64/);
 });
+
+test('license settings visibility and enforcement rely on the trusted Electron bridge, not browser platform detection',()=>{
+ assert.match(app,/if\(!bridge\)\{group\.hidden=true;return\}group\.hidden=false/);
+ assert.match(app,/async function enforceWindowsLicense\(\)\{const bridge=window\.schoolyarBridge;if\(!bridge\)return/);
+ assert.match(app,/if\(window\.schoolyarBridge\)setInterval\(\(\)=>enforceWindowsLicense\(\),60000\)/);
+ assert.doesNotMatch(app,/schoolyarBridge\|\|document\.documentElement\.dataset\.platform!==['\"]windows/);
+});
