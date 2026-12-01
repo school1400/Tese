@@ -726,7 +726,66 @@ header.hdr{border-radius:20px!important;padding:12px 14px!important;margin-botto
 .form-staff-modal .staff-edit-actions{grid-column:1/-1!important;gap:9px!important}.form-staff-modal .staff-edit-actions button{min-height:44px!important;border-radius:12px!important}
 @media(max-width:650px){.form-student-modal .hxc,.form-staff-modal .hxc{grid-template-columns:1fr!important;width:calc(100vw - 20px)!important;max-width:none!important;padding:13px 13px 16px!important;border-radius:20px!important;gap:7px!important}.form-student-modal .hxc>h3,.form-staff-modal .hxc>h3{margin:-13px -13px 5px!important;padding:15px 16px!important;border-radius:20px 20px 0 0!important}.form-student-modal .hxc .fb,.form-staff-modal .hxc .fb{padding:9px 10px!important}.form-student-modal .hxc .fb input:not([type=checkbox]),.form-student-modal .hxc .fb select,.form-staff-modal .hxc .fb input:not([type=checkbox]),.form-staff-modal .hxc .fb select{min-height:45px!important}.form-student-modal .hxc .form-section-title,.form-staff-modal .hxc .form-section-title{margin-top:8px!important}}
 </style>
-<style id="mobile-report-guard">[data-tab="reports"],button[data-tb="reports"],#reports-nav-wrap{display:none!important}</style></head><body>
+<style id="mobile-report-guard">[data-tab="reports"],button[data-tb="reports"],#reports-nav-wrap{display:none!important}</style>
+<style id="ui-requested-polish-v182">
+/* Keep the Windows exit action visually neutral, like the other sidebar actions. */
+html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit{background:#e4f2e8!important;color:#22563d!important}
+html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit:hover{background:#d7ebdc!important;color:#22563d!important}
+/* Floating labels inside rounded input cards for student and staff forms. */
+.form-student-modal .hxc>.fb,.form-staff-modal .hxc>.fb{position:relative!important;padding:17px 10px 9px!important;border-radius:12px!important}
+.form-student-modal .hxc>.fb>.fl,.form-staff-modal .hxc>.fb>.fl{position:absolute!important;right:12px!important;top:5px!important;z-index:2!important;padding:0 4px!important;margin:0!important;background:inherit!important;border-radius:5px!important;font-size:11px!important;line-height:1.35!important;pointer-events:none!important}
+.form-student-modal .hxc>.fb>input:not([type=checkbox]),.form-student-modal .hxc>.fb>select,.form-student-modal .hxc>.fb>textarea,.form-staff-modal .hxc>.fb>input:not([type=checkbox]),.form-staff-modal .hxc>.fb>select,.form-staff-modal .hxc>.fb>textarea{border-radius:12px!important;min-height:46px!important;padding-top:8px!important;padding-bottom:8px!important}
+/* Make the student's identity and contact fields read as one connected record. */
+html[data-platform="windows"][data-shell="desktop"] .form-student-modal .hxc{gap:3px 8px!important}
+html[data-platform="windows"][data-shell="desktop"] .form-student-modal .hxc>.fb{border-radius:9px!important;margin:0!important;background:#f2faf4!important;border-color:#d1e5d7!important}
+html[data-platform="windows"][data-shell="desktop"] .form-student-modal .hxc>.form-section-contact{display:none!important}
+@media(max-width:650px){
+ .form-student-modal .hxc>.fb,.form-staff-modal .hxc>.fb{padding-top:17px!important}
+ html[data-platform="windows"][data-shell="desktop"] .form-student-modal .hxc{gap:3px!important}
+}
+</style>
+<style id="ui-requested-floating-labels-v182">
+.form-student-modal .hxc>.fb,.form-staff-modal .hxc>.fb{padding:0!important;background:#fff!important;border-radius:12px!important;overflow:visible!important}
+.form-student-modal .hxc>.fb>.fl,.form-staff-modal .hxc>.fb>.fl{right:10px!important;top:5px!important;background:#fff!important;color:#315b45!important}
+.form-student-modal .hxc>.fb>input:not([type=checkbox]),.form-student-modal .hxc>.fb>select,.form-student-modal .hxc>.fb>textarea,.form-staff-modal .hxc>.fb>input:not([type=checkbox]),.form-staff-modal .hxc>.fb>select,.form-staff-modal .hxc>.fb>textarea{min-height:54px!important;padding:20px 11px 7px!important}
+.form-student-modal .hxc>.fb>.dt,.form-staff-modal .hxc>.fb>.dt{padding:0!important}
+.form-student-modal .hxc>.fb>.dt select,.form-staff-modal .hxc>.fb>.dt select{min-height:54px!important;padding-top:20px!important}
+</style>
+<style id="staff-form-match-v183">
+/* Match employee fields to the student's floating-label treatment, including nested payroll fields. */
+.form-staff-modal .hxc .fb{position:relative!important;padding:0!important;background:#fff!important;border:1px solid #c8d8ce!important;border-radius:12px!important;overflow:visible!important;box-shadow:0 2px 6px rgba(28,66,45,.045)!important}
+.form-staff-modal .hxc .fb>.fl{position:absolute!important;right:10px!important;top:5px!important;z-index:3!important;padding:0 4px!important;margin:0!important;background:#fff!important;border-radius:5px!important;color:#315b45!important;font-size:11px!important;font-weight:900!important;line-height:1.35!important;pointer-events:none!important}
+.form-staff-modal .hxc .fb>input:not([type=checkbox]),.form-staff-modal .hxc .fb>select,.form-staff-modal .hxc .fb>textarea{min-height:54px!important;padding:20px 11px 7px!important;border-radius:12px!important;background:#fff!important;color:#172d22!important;opacity:1!important}
+.form-staff-modal .hxc .fb>.dt{display:flex!important;gap:6px!important;padding:0!important;min-height:54px!important;position:relative!important;z-index:1!important}
+.form-staff-modal .hxc .fb>.dt>select{flex:1 1 0!important;min-width:0!important;min-height:54px!important;height:54px!important;padding:20px 11px 7px!important;color:#172d22!important;background:#fff!important;opacity:1!important;text-indent:0!important}
+.form-staff-modal .staff-pay-profile .fb{margin:5px 0 8px!important}
+/* The exit action is neutral at rest and only gains a tint on hover. */
+html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit{background:transparent!important;color:var(--tx)!important}
+html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit:hover{background:var(--aca)!important;color:var(--ac)!important}
+</style>
+<style id="staff-field-height-v183">
+/* Give employee fields enough vertical room for both the floating label and entered value. */
+.form-staff-modal .hxc .fb>input:not([type=checkbox]),.form-staff-modal .hxc .fb>select,.form-staff-modal .hxc .fb>textarea{min-height:68px!important;height:68px!important;padding:25px 12px 9px!important;line-height:1.55!important;box-sizing:border-box!important;display:block!important;overflow:visible!important}
+.form-staff-modal .hxc .fb>.dt{min-height:68px!important;height:68px!important;align-items:stretch!important}
+.form-staff-modal .hxc .fb>.dt>select{min-height:68px!important;height:68px!important;padding:25px 12px 9px!important;line-height:1.45!important;box-sizing:border-box!important;display:block!important;overflow:visible!important}
+.form-staff-modal .hxc .fb{min-height:68px!important;overflow:visible!important}
+.form-staff-modal .hxc .fb>.fl{top:6px!important;line-height:1.35!important;white-space:nowrap!important}
+</style>
+<style id="staff-match-student-v183">
+/* Employee entry fields intentionally mirror the student entry fields exactly. */
+.form-staff-modal .hxc .fb{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important;border:1px solid #c8d8ce!important;border-radius:12px!important;box-shadow:inset 0 1px 2px rgba(24,60,40,.025)!important;overflow:visible!important}
+.form-staff-modal .hxc .fb>.fl{position:absolute!important;right:10px!important;top:5px!important;z-index:3!important;padding:0 4px!important;margin:0!important;background:#fff!important;border-radius:5px!important;color:#315b45!important;font-size:11px!important;font-weight:900!important;line-height:1.35!important;pointer-events:none!important;white-space:nowrap!important}
+.form-staff-modal .hxc .fb>input:not([type=checkbox]),.form-staff-modal .hxc .fb>select,.form-staff-modal .hxc .fb>textarea{width:100%!important;min-width:0!important;min-height:54px!important;height:54px!important;padding:20px 11px 7px!important;border:1px solid #91aa9a!important;border-radius:12px!important;background:#fff!important;color:#172d22!important;font:inherit!important;font-size:14px!important;line-height:1.45!important;box-sizing:border-box!important;display:block!important;opacity:1!important;overflow:visible!important}
+.form-staff-modal .hxc .fb>.dt{display:flex!important;gap:6px!important;min-height:54px!important;height:54px!important;padding:0!important;position:relative!important;z-index:1!important;align-items:stretch!important}
+.form-staff-modal .hxc .fb>.dt>select{flex:1 1 0!important;min-width:0!important;min-height:54px!important;height:54px!important;padding:20px 11px 7px!important;border:1px solid #91aa9a!important;border-radius:12px!important;background:#fff!important;color:#172d22!important;line-height:1.4!important;box-sizing:border-box!important;display:block!important;opacity:1!important;text-indent:0!important}
+.form-staff-modal .hxc .fb>input:focus,.form-staff-modal .hxc .fb>select:focus,.form-staff-modal .hxc .fb textarea:focus{border-color:#16734b!important;box-shadow:0 0 0 3px rgba(22,115,75,.16)!important;background:#fff!important}
+/* Keep the two-column grid and section spacing identical to the student modal. */
+.form-staff-modal .hxc{grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:12px!important;row-gap:8px!important}
+.form-staff-modal .staff-pay-profile{grid-column:1/-1!important;border-radius:17px!important}
+.form-staff-modal .staff-pay-profile .fb{margin:5px 0 8px!important}
+@media(max-width:650px){.form-staff-modal .hxc{grid-template-columns:1fr!important;gap:7px!important}.form-staff-modal .hxc .fb{padding:0!important}}
+</style>
+</head><body>
 <script>
 /* Detect operating system and choose the matching application shell.
    The same data model and business logic are shared across platforms. */
@@ -939,7 +998,7 @@ function ticker(){const d=document.createElement('div');d.className='hxtkw';cons
 <script src="payroll-core.js"></script>
 <script>
 (async()=>{
-const $=i=>document.getElementById(i),APP_VER='1.8.2';
+const $=i=>document.getElementById(i),APP_VER='1.8.3';
 const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],SEA=['بهار','تابستان','پاییز','زمستان'];
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),en=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const num=s=>+en(s).replace(/[^\d]/g,'')||0,money=n=>fa(Math.round(n).toLocaleString('en-US')),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1169,6 +1228,8 @@ let dashQ='';
 const dsBox=()=>'<div class="dsb"><input id="dsq" placeholder="جستجوی دانش‌آموز (نام یا کد ملی)" autocomplete="off" value="'+esc(dashQ)+'"></div>';
 let dashSel=null;
 document.addEventListener('click',e=>{if(!navByMsg&&e.target.closest&&e.target.closest('[data-tb]')){openS.clear();openG.clear();openC.clear();stuQ='';stuSelected=null;stMode='';dashQ='';dashSel=null;selSid=null}},true);
+// Close the reports flyout whenever the user navigates to another main section.
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tb]');if(!b||b.dataset.tb==='reports')return;const nav=document.getElementById('nav-report-links');if(nav)nav.open=false},true);
 function dashGrades(){let h='';
  S.grades.forEach(g=>{const cs=S.classes.filter(c=>c.gid===g.id),x=cs.reduce((a,c)=>{const y=sumC(c.id);a.n+=y.n;a.paid+=y.paid;a.rem+=y.rem;return a},{n:0,paid:0,rem:0});
   h+='<details class="gd" data-g="'+g.id+'"'+(openG.has(g.id)?' open':'')+'><summary><span class="gt">'+esc(g.name)+' — '+fa(x.n)+' دانش‌آموز · '+fa(cs.length)+' کلاس<small>پرداختی پایه: '+money(x.paid)+'</small><small>مانده بدهی پایه: <span class="late">'+money(x.rem)+'</span></small></span><span class="dues-chevron" aria-hidden="true"><i></i></span></summary>';
@@ -1455,7 +1516,7 @@ function rRep(){const el=$('t_reports');if(!el)return;const R=repData(),y=todayJ
  el.innerHTML='<div class="noprint">'+TT('گزارش‌ها')+tabs+'<div class="rpf">'+c+'</div>'+btns+'</div><div id="rp"><h3 class="onlyprint">'+esc(sch())+' — گزارش مالی '+R.lab+'</h3>'+repHTML(R)+'</div><div class="noprint card2" style="margin-top:16px"><h3>فهرست دانش‌آموزان</h3><select id="ls">'+gs+'</select><button class="hxb" data-a="lpdf">چاپ / PDF فهرست</button><button class="hxg" data-a="lxls">اکسل فهرست</button></div>'}
 function listRows(v){const ids=v[0]==='g'?S.classes.filter(c=>c.gid===v.slice(1)).map(c=>c.id):[v.slice(1)];const r=[];ids.forEach(cid=>S.students.filter(s=>s.cid===cid).forEach((s,i)=>{const t=stats(s.id);r.push([fa(i+1),esc(s.name),esc(s.father||''),fd(esc(s.nid||'')),fd(esc(s.sn||'')),esc(cname(cid)),fd(esc(s.phone||'')),money(t.tot),money(t.paid),money(t.rem)])}));return'<table class="msT"><tr>'+['ردیف','نام','نام پدر','کد ملی','شماره دانش‌آموزی','کلاس','تلفن ولی','کل','پرداختی','مانده'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(x=>'<tr>'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')+'</table>'}
 // ---------- settings
-function stuForm(id,done){const s=id?stu(id):{},t=todayJ();const o=modal('<h3>'+(id?'ویرایش دانش‌آموز':'دانش‌آموز جدید')+'</h3><p class="form-subtitle">اطلاعات دانش‌آموز را کامل و دقیق وارد کنید.</p><div class="form-section-title">اطلاعات تحصیلی و هویتی</div>'+formFld('کلاس','<select id="sc">'+S.classes.map(c=>'<option value="'+c.id+'"'+(c.id===s.cid?' selected':'')+'>'+esc(cname(c.id))+'</option>').join('')+'</select>')+formFld('نام','<input id="sfn" value="'+esc(s.fn!=null?s.fn:splitName(s.name)[0])+'" autocomplete="off">')+formFld('نام خانوادگی','<input id="sln" value="'+esc(s.ln!=null?s.ln:splitName(s.name)[1])+'" autocomplete="off">')+formFld('جنسیت','<select id="sgender"><option value="مرد"'+(s.gender==='مرد'?' selected':'')+'>مرد</option><option value="زن"'+(s.gender==='زن'?' selected':'')+'>زن</option></select>')+formFld('نام پدر','<input id="sf" value="'+esc(s.father||'')+'" autocomplete="off">')+formFld('شماره ملی (۱۰ رقم)','<input id="sni" inputmode="numeric" maxlength="10" value="'+esc(s.nid||'')+'" autocomplete="off">')+formFld('شماره دانش‌آموزی','<input id="ssn" inputmode="numeric" value="'+esc(s.sn||'')+'" autocomplete="off">')+formFld('تاریخ تولد',dateHTML('sb',s.bd||ds([t[0]-10,1,1]),t[0]-25,t[0]-3))+ '<div class="form-section-title form-section-contact">راه‌های ارتباطی</div>'+formFld('شماره همراه ولی (اختیاری)','<input id="sp" inputmode="tel" value="'+esc(s.phone||'')+'" autocomplete="off" style="direction:ltr;text-align:right">')+formFld('آدرس (اختیاری)','<input id="sa" value="'+esc(s.addr||'')+'" autocomplete="off">')+C('', 'ذخیره'));o.classList.add('form-student-modal');Q(o,'#mno').onclick=()=>o.remove();
+function stuForm(id,done){const s=id?stu(id):{},t=todayJ();const o=modal('<h3>'+(id?'ویرایش دانش‌آموز':'دانش‌آموز جدید')+'</h3><p class="form-subtitle">اطلاعات دانش‌آموز را کامل و دقیق وارد کنید.</p><div class="form-section-title">اطلاعات تحصیلی و هویتی</div>'+formFld('کلاس','<select id="sc">'+S.classes.map(c=>'<option value="'+c.id+'"'+(c.id===s.cid?' selected':'')+'>'+esc(cname(c.id))+'</option>').join('')+'</select>')+formFld('نام','<input id="sfn" value="'+esc(s.fn!=null?s.fn:splitName(s.name)[0])+'" autocomplete="off">')+formFld('نام خانوادگی','<input id="sln" value="'+esc(s.ln!=null?s.ln:splitName(s.name)[1])+'" autocomplete="off">')+formFld('جنسیت','<select id="sgender"><option value="مرد"'+(s.gender==='مرد'?' selected':'')+'>مرد</option><option value="زن"'+(s.gender==='زن'?' selected':'')+'>زن</option></select>')+formFld('نام پدر','<input id="sf" value="'+esc(s.father||'')+'" autocomplete="off">')+formFld('شماره ملی (۱۰ رقم)','<input id="sni" inputmode="numeric" maxlength="10" value="'+esc(s.nid||'')+'" autocomplete="off">')+formFld('شماره دانش‌آموزی','<input id="ssn" inputmode="numeric" value="'+esc(s.sn||'')+'" autocomplete="off">')+formFld('تاریخ تولد',dateHTML('sb',s.bd||ds([t[0]-10,1,1]),t[0]-25,t[0]-3))+formFld('شماره همراه ولی (اختیاری)','<input id="sp" inputmode="tel" value="'+esc(s.phone||'')+'" autocomplete="off" style="direction:ltr;text-align:right">')+formFld('آدرس (اختیاری)','<input id="sa" value="'+esc(s.addr||'')+'" autocomplete="off">')+C('', 'ذخیره'));o.classList.add('form-student-modal');Q(o,'#mno').onclick=()=>o.remove();
  Q(o,'#mok').onclick=()=>{const fnm=Q(o,'#sfn').value.trim(),lnm=Q(o,'#sln').value.trim(),nm=(fnm+' '+lnm).trim(),fa1=Q(o,'#sf').value.trim(),ni=en(Q(o,'#sni').value).trim(),sn=en(Q(o,'#ssn').value).trim(),m=Q(o,'#mm');if(!fnm||!lnm)return m.textContent='نام و نام خانوادگی را جداگانه وارد کنید.';if(!/^\d{10}$/.test(ni))return m.textContent='شماره ملی باید ۱۰ رقم باشد.';if(!sn)return m.textContent='شماره دانش‌آموزی را وارد کنید.';
   if(S.students.some(x=>x.id!==id&&(x.nid===ni||x.sn===sn)))return m.textContent='این شماره ملی یا شماره دانش‌آموزی قبلاً ثبت شده است.';
   const v={fn:fnm,ln:lnm,name:nm,father:fa1,gender:Q(o,'#sgender').value,nid:ni,sn,bd:getD(Q(o,'#sb')),phone:en(Q(o,'#sp').value).trim(),addr:Q(o,'#sa').value.trim(),cid:Q(o,'#sc').value};if(id)Object.assign(s,v);else S.students.push(Object.assign({id:uid()},v));save();o.remove();done&&done();render();toast('ذخیره شد.')}}
@@ -1714,7 +1775,7 @@ body.desktop-windows-wide #bn-env-slot #env .envlabel .envn{position:static!impo
 #s_pay .pay-employer-settings summary{color:#356b45;font-weight:700;cursor:pointer;line-height:1.8}
 @media(max-width:520px){#s_pay .pay-two-row-table th[scope="row"]{width:55px;padding:9px 5px;font-size:.9em}#s_pay .pay-two-row-table td{padding:8px}#s_pay .pay-choice-line{gap:7px}#s_pay .pay-choice-line .pay-choice{flex:1 1 125px;min-width:105px}}
 
-/* Version 1.8.2: improve form-field contrast and Windows settings exit placement */
+/* Version 1.8.3: improve form-field contrast and Windows settings exit placement */
 .form-student-modal .hxc>.fb,.form-staff-modal .hxc>.fb{background:#edf3ef!important;border:1px solid #c8d8ce!important;border-radius:14px!important;padding:10px 11px!important;box-shadow:0 2px 6px rgba(28,66,45,.045)!important}
 .form-student-modal .hxc .fb .fl,.form-staff-modal .hxc .fb .fl{color:#193f2d!important;font-size:13px!important;font-weight:900!important}
 .form-student-modal .hxc .fb input:not([type=checkbox]),.form-student-modal .hxc .fb select,.form-student-modal .hxc .fb textarea,.form-staff-modal .hxc .fb input:not([type=checkbox]),.form-staff-modal .hxc .fb select,.form-staff-modal .hxc .fb textarea{background:#fff!important;color:#172d22!important;border:1.5px solid #91aa9a!important;min-height:48px!important;box-shadow:inset 0 1px 2px rgba(20,50,32,.06)!important}
@@ -1729,8 +1790,8 @@ html[data-platform="windows"][data-shell="desktop"] .settings-exit-row button{wi
 html[data-platform="windows"][data-shell="desktop"] .settings-exit-row button:hover{background:#ffe7e5!important;border-color:#d99690!important}
 .windows-sidebar-exit{display:none!important}
 html[data-platform="windows"][data-shell="desktop"] .settings-exit-row{display:none!important}
-html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit{display:grid!important;grid-template-columns:32px minmax(0,1fr);align-items:center;column-gap:8px;width:100%;min-height:46px;margin-top:8px;padding:4px 8px;border:0!important;border-radius:14px!important;background:#e8f5ed!important;color:#176b4c!important;font:inherit;font-weight:800;line-height:1.25;text-align:right;direction:rtl;cursor:pointer}
-html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit:hover{background:#dcefe3!important;color:#176b4c!important}
+html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit{display:grid!important;grid-template-columns:32px minmax(0,1fr);align-items:center;column-gap:8px;width:100%;min-height:46px;margin-top:8px;padding:4px 8px;border:0!important;border-radius:14px!important;background:#e4f2e8!important;color:#22563d!important;font:inherit;font-weight:800;line-height:1.25;text-align:right;direction:rtl;cursor:pointer}
+html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit:hover{background:#d7ebdc!important;color:#22563d!important}
 html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit .windows-exit-icon{display:block;width:32px;height:32px;grid-column:1;grid-row:1;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit .nav-label{display:block;grid-column:2;grid-row:1;min-width:0;font-size:14px!important;font-weight:800!important;line-height:1.25;text-align:right}
 html[data-platform="windows"][data-shell="desktop"] .form-student-modal .hxc,html[data-platform="windows"][data-shell="desktop"] .form-staff-modal .hxc{background:#eaf6ed!important;border-color:#b9d9c1!important}
