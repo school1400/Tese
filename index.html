@@ -777,7 +777,7 @@ header.hdr{border-radius:20px!important;padding:12px 14px!important;margin-botto
 <button data-tb="pay"><span class="nav-emoji">💰</span><img class="windows-nav-icon" data-windows-icon="windows-icons/04-calculator.png" alt="" aria-hidden="true"><br><span class="nav-label">حقوق و دستمزد</span></button>
 <div id="reports-nav-wrap" class="reports-nav-wrap"><button data-tb="reports"><span class="nav-emoji" aria-hidden="true">📊</span><img class="windows-nav-icon" data-windows-icon="windows-icons/05-analytics.png" alt="" aria-hidden="true"><br><span class="nav-label">گزارشات</span></button><details id="nav-report-links" class="nav-report-links"><summary>گزارشات <span class="dues-chevron" aria-hidden="true"><i></i></span></summary><div class="nav-report-inner"><button data-a="rtab" data-id="a">آنالیز نموداری</button><button data-a="rtab" data-id="m">خلاصه مدیریتی مالی</button><button data-a="rtab" data-id="db">فهرست بدهکاران</button><button data-a="rtab" data-id="e">گزارش هزینه‌ها</button><button data-a="rtab" data-id="p">گزارش حقوق و دستمزد</button><button data-a="rtab" data-id="bi">لیست بیمه</button><button data-a="rtab" data-id="st">فهرست کارکنان</button><button data-a="rtab" data-id="sl">فهرست دانش‌آموزان</button><button data-a="rtab" data-id="h">گزارش سرفصل‌ها</button><button data-a="rtab" data-id="dx">تراکنش‌های حذف‌شده</button><button data-a="rtab" data-id="j">گزارش حسابداری</button></div></details></div>
 <button data-tb="bale"><span class="nav-emoji" aria-hidden="true">✉️</span><img class="windows-nav-icon" data-windows-icon="windows-icons/11-email.png" alt="" aria-hidden="true"><br><span class="nav-label">ارسال پیام به اولیا</span></button>
-<button data-tb="settings"><span class="nav-emoji" aria-hidden="true">⚙️</span><img class="windows-nav-icon" data-windows-icon="windows-icons/08-settings.png" alt="" aria-hidden="true"><br><span class="nav-label">تنظیمات</span></button></nav><div id="toast" role="status" aria-live="polite" hidden></div>
+<button data-tb="settings"><span class="nav-emoji" aria-hidden="true">⚙️</span><img class="windows-nav-icon" data-windows-icon="windows-icons/08-settings.png" alt="" aria-hidden="true"><br><span class="nav-label">تنظیمات</span></button><button class="windows-sidebar-exit" data-a="exit" type="button" aria-label="خروج از برنامه" title="خروج از برنامه"><svg class="windows-exit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H5.5A1.5 1.5 0 0 0 4 4.5v15A1.5 1.5 0 0 0 5.5 21H10"/><path d="M14 8l4 4-4 4"/><path d="M18 12H8"/></svg><span class="nav-label">خروج از برنامه</span></button></nav><div id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 /* HESAB account + encryption layer (AES-256-GCM, key from password via PBKDF2-SHA256) */
 (function(){
@@ -939,7 +939,7 @@ function ticker(){const d=document.createElement('div');d.className='hxtkw';cons
 <script src="payroll-core.js"></script>
 <script>
 (async()=>{
-const $=i=>document.getElementById(i),APP_VER='1.8.1';
+const $=i=>document.getElementById(i),APP_VER='1.8.2';
 const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'],SEA=['بهار','تابستان','پاییز','زمستان'];
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),en=s=>String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const num=s=>+en(s).replace(/[^\d]/g,'')||0,money=n=>fa(Math.round(n).toLocaleString('en-US')),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1714,7 +1714,7 @@ body.desktop-windows-wide #bn-env-slot #env .envlabel .envn{position:static!impo
 #s_pay .pay-employer-settings summary{color:#356b45;font-weight:700;cursor:pointer;line-height:1.8}
 @media(max-width:520px){#s_pay .pay-two-row-table th[scope="row"]{width:55px;padding:9px 5px;font-size:.9em}#s_pay .pay-two-row-table td{padding:8px}#s_pay .pay-choice-line{gap:7px}#s_pay .pay-choice-line .pay-choice{flex:1 1 125px;min-width:105px}}
 
-/* Version 1.8.1: improve form-field contrast and Windows settings exit placement */
+/* Version 1.8.2: improve form-field contrast and Windows settings exit placement */
 .form-student-modal .hxc>.fb,.form-staff-modal .hxc>.fb{background:#edf3ef!important;border:1px solid #c8d8ce!important;border-radius:14px!important;padding:10px 11px!important;box-shadow:0 2px 6px rgba(28,66,45,.045)!important}
 .form-student-modal .hxc .fb .fl,.form-staff-modal .hxc .fb .fl{color:#193f2d!important;font-size:13px!important;font-weight:900!important}
 .form-student-modal .hxc .fb input:not([type=checkbox]),.form-student-modal .hxc .fb select,.form-student-modal .hxc .fb textarea,.form-staff-modal .hxc .fb input:not([type=checkbox]),.form-staff-modal .hxc .fb select,.form-staff-modal .hxc .fb textarea{background:#fff!important;color:#172d22!important;border:1.5px solid #91aa9a!important;min-height:48px!important;box-shadow:inset 0 1px 2px rgba(20,50,32,.06)!important}
@@ -1727,5 +1727,13 @@ html[data-platform="windows"][data-shell="desktop"] .settings-exit-row{display:f
 html[data-platform="windows"][data-shell="desktop"] .global-exit{display:none!important}
 html[data-platform="windows"][data-shell="desktop"] .settings-exit-row button{width:100%;min-height:48px;border-radius:13px!important;background:#fff2f1!important;color:#a52d2d!important;border:1px solid #e5b9b5!important;box-shadow:0 2px 7px rgba(90,35,35,.07)!important;font-size:15px;font-weight:800}
 html[data-platform="windows"][data-shell="desktop"] .settings-exit-row button:hover{background:#ffe7e5!important;border-color:#d99690!important}
+.windows-sidebar-exit{display:none!important}
+html[data-platform="windows"][data-shell="desktop"] .settings-exit-row{display:none!important}
+html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit{display:grid!important;grid-template-columns:32px minmax(0,1fr);align-items:center;column-gap:8px;width:100%;min-height:46px;margin-top:8px;padding:4px 8px;border:0!important;border-radius:14px!important;background:#e8f5ed!important;color:#176b4c!important;font:inherit;font-weight:800;line-height:1.25;text-align:right;direction:rtl;cursor:pointer}
+html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit:hover{background:#dcefe3!important;color:#176b4c!important}
+html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit .windows-exit-icon{display:block;width:32px;height:32px;grid-column:1;grid-row:1;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html[data-platform="windows"][data-shell="desktop"] .windows-sidebar-exit .nav-label{display:block;grid-column:2;grid-row:1;min-width:0;font-size:14px!important;font-weight:800!important;line-height:1.25;text-align:right}
+html[data-platform="windows"][data-shell="desktop"] .form-student-modal .hxc,html[data-platform="windows"][data-shell="desktop"] .form-staff-modal .hxc{background:#eaf6ed!important;border-color:#b9d9c1!important}
+html[data-platform="windows"][data-shell="desktop"] .form-student-modal .hxc>h3,html[data-platform="windows"][data-shell="desktop"] .form-staff-modal .hxc>h3{background:linear-gradient(125deg,#e3f3e7,#d4ebda)!important}
 </style>
 </body></html>
