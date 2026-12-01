@@ -10,6 +10,7 @@ files:
   - payroll-core.js
   - package.json
   - electron-main.cjs
+  - electron-preload.cjs
   - manifest.webmanifest
   - sw.js
   - "*.png"

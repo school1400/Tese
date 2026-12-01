@@ -3,6 +3,14 @@ const path=require('node:path');
 const root=__dirname, out=path.join(root,'www');
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 const assets=['index.html','setia-core.js','payroll-core.js','setia-symbol.png','sw.js','manifest.webmanifest','Vazirmatn.woff2','app-logo.png','icon-192.png','icon-512.png','apple-touch-icon.png'];
+function removeTagById(html,id,tagName){
+ const start=html.indexOf(`id="${id}"`);if(start<0)return html;
+ const tagStart=html.lastIndexOf('<',start);let depth=0,pos=tagStart;
+ const openRe=new RegExp(`<${tagName}(\\s|>)`,'ig'),closeRe=new RegExp(`</${tagName}\\s*>`,'ig');
+ openRe.lastIndex=tagStart;closeRe.lastIndex=tagStart;
+ while(pos<html.length){openRe.lastIndex=pos;closeRe.lastIndex=pos;const a=openRe.exec(html),b=closeRe.exec(html);if(a&&(!b||a.index<b.index)){depth++;pos=openRe.lastIndex;continue}if(b){depth--;pos=closeRe.lastIndex;if(depth===0)return html.slice(0,tagStart)+html.slice(pos);continue}break}
+ return html;
+}
 function removeElementById(html,id){
  const start=html.indexOf(`id="${id}"`);if(start<0)return html;
  const tagStart=html.lastIndexOf('<',start);const tag=html.slice(tagStart,html.indexOf('>',tagStart)+1);
@@ -21,6 +29,7 @@ for(const name of assets){
   let html=fs.readFileSync(from,'utf8');
   html=html.replace('<div class="card tabhid" data-tab="reports" id="t_reports"></div>','');
   html=removeElementById(html,'reports-nav-wrap');
+  html=removeTagById(html,'licenseGroup','details');
   // On mobile Setia remains fully offline-capable but does not open report screens.
   html=html.replace("const report=window.SetiaCore&&window.SetiaCore.reportIntent?window.SetiaCore.reportIntent(v):null;",'const report=null;');
   html=html.replace(/<style id="sidebar-report-css">[\s\S]*?<\/style>/,'');
