@@ -25,3 +25,17 @@ test('Electron does not register the browser service worker or serve stale cache
  assert.match(app,/serviceWorker' in navigator&&!window\.schoolyarBridge/);
  assert.match(main,/clearStorageData\(\{storages:\['serviceworkers','cachestorage'\]\}\)/);
 });
+
+test('SQLite routes require same-origin local requests and write atomically with rollback on failure',()=>{
+ assert.match(server,/function isDatabaseRequest\(req\)/);
+ assert.match(server,/isSameOriginRequest\(req,HOST,port\)/);
+ assert.match(server,/atomicWriteFileSync\(DB_FILE,Buffer\.from\(bytes\)\)/);
+ assert.match(server,/function persistChange\(change\)/);
+ assert.match(server,/نسخه قبلی حفظ شد/);
+});
+
+test('wipe remains a settings-only workflow, not a password-recovery escape hatch',()=>{
+ assert.doesNotMatch(app,/id="hxwipe"/);
+ assert.match(app,/خام کردن برنامه/);
+ assert.match(app,/a==='wipe'\)\{if\(await HX\.confirmPw\(/);
+});

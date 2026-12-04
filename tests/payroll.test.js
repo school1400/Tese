@@ -25,6 +25,14 @@ test('1405 married employee 30-day insurance base matches supplied document',()=
 test('1405 married employee 31-day insurance base matches supplied document',()=>{
  const x=calc({month:1,monthDays:31,workingDays:31});assert.equal(x.base,107373336);assert.equal(x.insuredBase,143373336);
 });
+test('payroll requires the selected Jalali month length, including app-specific Esfand days',()=>{
+ assert.ok(core.calculate(data({month:7,monthDays:31})).error);
+ assert.ok(core.calculate(data({month:1,monthDays:30})).error);
+ assert.ok(core.calculate(data({year:1403,month:12,monthDays:29,workingDays:29})).error);
+ assert.equal(calc({year:1403,month:12,monthDays:30,workingDays:30}).monthDays,30);
+ assert.equal(calc({year:1405,month:12,monthDays:29,workingDays:29}).monthDays,29);
+ assert.ok(core.calculate(data({year:1405,month:12,monthDays:30,workingDays:30})).error);
+});
 test('selected child allowance is included for a married employee with two children',()=>{
  const items=defs.map(x=>Object.assign({},x,x.id==='child'?{value:500000,type:'perChild',enabled:true,insured:false}:{}));
  const x=calc({items,selected:['child']});
@@ -55,7 +63,11 @@ test('selecting tax keeps its annual exemption; decimal rate is calculated faith
  const items=defs.map(x=>Object.assign({},x,x.id==='tax'?{enabled:true,value:'۷٫۵'}:x.id==='taxExempt'?{value:100000000}:{}));const x=calc({items,selected:['tax']});assert.equal(x.taxable,3909680);assert.equal(x.tax,293226);
 });
 test('supplemental insurance is per person and included in other payable account',()=>{
- const items=defs.map(x=>Object.assign({},x,x.id==='supplement'?{value:500000}:{}));const x=calc({items,employee:{id:'b',salary:103909680,supplementPersons:3},selected:['supplement'],otherDed:100000});assert.equal(x.otherPayable,1600000);assert.equal(x.totalDed,1600000);
+ const items=defs.map(x=>Object.assign({},x,x.id==='supplement'?{value:500000}:{}));const x=calc({employee:{id:'b',salary:103909680,supplementPersons:3},items,selected:['supplement'],otherDed:100000});assert.equal(x.otherPayable,1600000);assert.equal(x.totalDed,1600000);
+});
+test('fractional employee kids and supplement-person counts are rejected',()=>{
+ assert.ok(core.calculate(data({employee:Object.assign({},data().employee,{kids:1.5})})).error);
+ assert.ok(core.calculate(data({employee:{id:'b',salary:103909680,supplementPersons:1.5}})).error);
 });
 test('uninsured employee has no insurance contributions despite selected boxes',()=>{
  const x=calc({employee:{id:'b',salary:103909680,insured:false}});assert.equal(x.insuredBase,0);assert.equal(x.employeeInsurance,0);assert.equal(x.employerInsurance+x.unemploymentInsurance,0);assert.equal(x.nonInsuredBase,x.gross);
@@ -75,7 +87,7 @@ function uiContext(){
  const S={staff:[{id:'a',name:'الف',sal:103909680,resp:1000000,active:true},{id:'b',name:'ب',salary:120000000,responsibility:2000000,active:true}],paySet:{items:JSON.parse(JSON.stringify(defs))},payroll:[],jr:[]};
  const context={S,previewDlg:(t,r,cb)=>cb(),rCart:()=>{},accountName:id=>id,money:v=>String(v),pendList:()=>{S.pend=S.pend||[];return S.pend},SchoolPayroll:core,$:id=>fields[id],stf:id=>S.staff.find(x=>x.id===id),MN:Array.from({length:12},(_,i)=>'ماه'+(i+1)),todayJ:()=>[1405,7,1],parseD:v=>v?[1405,7,1]:null,dim:(y,m)=>m<=6?31:30,ds:d=>d.join('/'),fld:(title,control)=>'<label>'+title+'</label>'+control,accountOptions:()=>'<option value="bank">بانک</option>',accountKey:id=>id==='cash'||id==='bank'?id:'a:'+id,esc:v=>String(v??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c])),money:n=>String(Math.round(n)),fa:n=>String(n),HX:{prof:()=>({name:'آزمون'})},uid:(()=>{let i=0;return()=>String(++i)})(),save:async()=>saveOK,toast:()=>{},printHTML:(title,body)=>context.printed=body,document:{querySelector:q=>q.includes('payroll-save')?button:null,querySelectorAll:q=>q.includes('.pr-item:checked')?selected.map(id=>({dataset:{payId:id}})):[]}};
  context.jr=(d,t,l,ref)=>{const rows=l.filter(r=>r[1]||r[2]);if(rows.reduce((n,r)=>n+r[1],0)!==rows.reduce((n,r)=>n+r[2],0))return 0;const no=S.jr.length+1;S.jr.push({d,t,l:rows,ref,no});return no;};
- vm.createContext(context);vm.runInContext(slice("let payView='monthly'",'function payCalc(e,b)'),context);
+ vm.createContext(context);vm.runInContext(slice("let payView='monthly'",'function accountKey('),context);
  return {context,fields,button,S,setSelected:a=>selected=a,setSave:a=>saveOK=a};
 }
 test('actual first-render monthly form pairs selected employee with stored salary',()=>{
@@ -118,4 +130,25 @@ test('annual settings have two primary categories and retain every rule row',()=
 });
 test('monthly insurance selection includes annual employer shares without a third row',()=>{
  const u=uiContext();u.setSelected(['ei']);const x=u.context.payrollCalculate();assert.ok(x.employeeInsurance>0);assert.ok(x.employerInsurance>0);assert.ok(x.unemploymentInsurance>0);u.setSelected([]);const off=u.context.payrollCalculate();assert.equal(off.employeeInsurance+off.employerInsurance+off.unemploymentInsurance,0);
+});
+
+test('default tax rules exempt 400 million rials and charge 10 percent only on excess',()=>{
+ const tax=defs.find(x=>x.id==='tax'),exempt=defs.find(x=>x.id==='taxExempt');
+ assert.equal(tax.value,10);assert.equal(tax.type,'percent');assert.equal(exempt.value,400000000);assert.equal(exempt.type,'fixed');
+ const below=calc({employee:{id:'low',salary:390000000,responsibility:0,salaryBasis:'monthly30',active:true,kids:0,insured:false},selected:['tax']});
+ assert.equal(below.taxable,0);assert.equal(below.tax,0);
+ const above=calc({employee:{id:'high',salary:500000000,responsibility:0,salaryBasis:'monthly30',active:true,kids:0,insured:false},selected:['tax']});
+ assert.equal(above.taxable,100000000);assert.equal(above.tax,10000000);
+});
+
+test('dangerous reset is absent from password recovery but remains available in settings with password confirmation',()=>{
+ assert.doesNotMatch(html,/id="hxwipe"/);
+ assert.match(html,/خام کردن برنامه/);
+ assert.match(html,/a==='wipe'\)\{if\(await HX\.confirmPw\(/);
+});
+
+test('supplemental coverage defaults to employee plus family but keeps a manual count',()=>{
+ assert.equal(core.profile({supplementPersons:3}).persons,3);
+ assert.match(html,/e\.supplementPersons==null\?1\+SchoolPayroll\.number\(e\.kids\)/);
+ assert.match(html,/persons=SchoolPayroll\.number\(Q\(o,'#fsup_persons'\)\.value\)/);
 });

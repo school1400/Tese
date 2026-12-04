@@ -4,7 +4,6 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const { fork } = require('node:child_process');
 const path = require('node:path');
-const http = require('node:http');
 let backend, win, cachedHardwareId=null;
 const REG_KEY='HKCU\\Software\\Schoolyar';
 function readRegistryValue(name){try{const out=execFileSync('reg',['query',REG_KEY,'/v',name],{encoding:'utf8',timeout:3000,windowsHide:true});const m=out.match(new RegExp(name+'\\s+REG_SZ\\s+(\\d+)','i'));return m?Number(m[1]):0}catch(_){return 0}}
@@ -20,24 +19,29 @@ ipcMain.handle('schoolyar:license-state',()=>{const s=readLicenseState();return 
 ipcMain.handle('schoolyar:verify-license',(_,code)=>verifyLicenseCode(code));
 ipcMain.handle('schoolyar:set-license-code',(_,code)=>{const payload=verifyLicenseCode(code);if(!payload)return false;const s=readLicenseState();s.licenseCode=String(code||'').trim();writeLicenseState(s);return true});
 ipcMain.handle('schoolyar:mark-license-notice',(_,day)=>{const s=readLicenseState();s.lastNoticeDate=String(day||'');writeLicenseState(s);return true});
-const port = Number(process.env.PORT || 3187);
-function deepLink(u){try{const x=new URL(u),id=x.pathname.replace(/^\//,'');if(/(^|\.)ble\.ir$/.test(x.hostname)&&id)return 'bale://resolve?domain='+encodeURIComponent(id);if(/(^|\.)eitaa\.com$/.test(x.hostname)&&id)return 'eitaa://resolve?domain='+encodeURIComponent(id)}catch(_){}return ''}
-async function openExt(u){if(!/^(https?|mailto|tel):/i.test(u))return;const d=deepLink(u);if(d){try{await shell.openExternal(d);return}catch(_){}}try{await shell.openExternal(u)}catch(_){}}
-function waitForServer(url, tries=60){return new Promise((resolve,reject)=>{let n=0;const tick=()=>{const req=http.get(url,res=>{res.resume();resolve()});req.on('error',()=>{if(++n>=tries)return reject(new Error('Setia local server did not start'));setTimeout(tick,250)});};tick()})}
+let serverPort=0;
+function appOrigin(){return serverPort?`http://127.0.0.1:${serverPort}`:''}
+function parsedUrl(value){try{return new URL(value)}catch(_){return null}}
+function isAppUrl(value){const u=parsedUrl(value);return !!u&&u.origin===appOrigin()}
+function deepLink(u){const id=u.pathname.replace(/^\//,'');if(/(^|\.)ble\.ir$/.test(u.hostname)&&id)return 'bale://resolve?domain='+encodeURIComponent(id);if(/(^|\.)eitaa\.com$/.test(u.hostname)&&id)return 'eitaa://resolve?domain='+encodeURIComponent(id);return ''}
+async function openExt(value){const u=parsedUrl(value);if(!u||!['http:','https:','mailto:','tel:'].includes(u.protocol))return;const d=(u.protocol==='http:'||u.protocol==='https:')?deepLink(u):'';if(d){try{await shell.openExternal(d);return}catch(_){}}try{await shell.openExternal(u.href)}catch(_){}}
+function waitForServer(child,timeoutMs=15000){return new Promise((resolve,reject)=>{let settled=false;const timer=setTimeout(()=>finish(new Error('Setia local server did not start')),timeoutMs);function cleanup(){clearTimeout(timer);child.removeListener('message',onMessage);child.removeListener('error',onError);child.removeListener('exit',onExit)}function finish(error,port){if(settled)return;settled=true;cleanup();if(error)reject(error);else{serverPort=port;resolve(port)}}function onMessage(message){const p=Number(message&&message.port);if(message&&message.type==='setia:ready'&&Number.isInteger(p)&&p>0&&p<=65535)finish(null,p)}function onError(error){finish(error)}function onExit(code,signal){finish(new Error(`Setia local server exited before readiness (${signal||code})`))}child.on('message',onMessage);child.once('error',onError);child.once('exit',onExit)})}
 async function createWindow(){
  const serverFile=app.isPackaged?path.join(process.resourcesPath,'app.asar.unpacked','server.js'):path.join(__dirname,'server.js');
  const dbPath=path.join(app.getPath('userData'),'schoolyar.sqlite');
- backend=fork(serverFile,[],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1',SETIA_WEB_ROOT:app.getAppPath(),SCHOOLYAR_DB_PATH:dbPath,SETIA_PROVIDER:process.env.SETIA_PROVIDER||'auto'},stdio:'inherit'});
- await waitForServer(`http://127.0.0.1:${port}/api/setia/status`);
+ backend=fork(serverFile,[],{env:{...process.env,PORT:'0',HOST:'127.0.0.1',SETIA_WEB_ROOT:app.getAppPath(),SCHOOLYAR_DB_PATH:dbPath,SETIA_PROVIDER:process.env.SETIA_PROVIDER||'auto'},stdio:['inherit','inherit','inherit','ipc']});
+ await waitForServer(backend);
  win=new BrowserWindow({width:1280,height:850,minWidth:900,minHeight:650,webPreferences:{preload:path.join(app.getAppPath(),'electron-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,devTools:!app.isPackaged}});
+ win.webContents.session.setPermissionRequestHandler((requestingWebContents,permission,callback,details)=>{const requestingUrl=details&&details.requestingUrl;const mediaTypes=details&&details.mediaTypes;const allowed=requestingWebContents===win.webContents&&permission==='media'&&Array.isArray(mediaTypes)&&mediaTypes.includes('audio')&&!mediaTypes.includes('video')&&isAppUrl(requestingUrl);callback(allowed)});
  await win.webContents.session.clearStorageData({storages:['serviceworkers','cachestorage']});
- await win.loadURL(`http://127.0.0.1:${port}`);
+ win.webContents.setWindowOpenHandler(({url})=>{if(!isAppUrl(url))openExt(url);return {action:'deny'}});
+ win.webContents.on('will-navigate',(e,url)=>{if(!isAppUrl(url)){e.preventDefault();openExt(url)}});
+ await win.loadURL(appOrigin());
  win.webContents.on('before-input-event',(event,input)=>{if(app.isPackaged&&((input.control&&input.shift&&input.key.toLowerCase()==='i')||input.key==='F12'))event.preventDefault()});
  win.removeMenu();win.setMenuBarVisibility(false);
- win.webContents.setWindowOpenHandler(({url})=>{openExt(url);return {action:'deny'}});
- win.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('http://127.0.0.1:'+port)){e.preventDefault();openExt(url)}});
  win.on('closed',()=>win=null);
 }
+ipcMain.handle('schoolyar:close-app',event=>{if(!win||event.sender!==win.webContents||!isAppUrl(event.sender.getURL()))return false;setImmediate(()=>app.quit());return true});
 app.whenReady().then(()=>{Menu.setApplicationMenu(null);return createWindow()}).catch(err=>{console.error(err);app.quit()});
 app.on('window-all-closed',()=>{if(backend)backend.kill();if(process.platform!=='darwin')app.quit()});
 app.on('before-quit',()=>{if(backend)backend.kill()});
