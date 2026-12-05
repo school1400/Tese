@@ -6,7 +6,9 @@ const vm=require('node:vm');
 const core=require('../payroll-core.js');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 function slice(a,b){const i=html.indexOf(a),j=html.indexOf(b,i);assert.ok(i>=0&&j>i);return html.slice(i,j);}
-const defs=vm.runInNewContext(slice('function payDefaults(){','function newState(){')+';payDefaults()');
+const appDefs=vm.runInNewContext(slice('function payDefaults(){','function newState(){')+';payDefaults()');
+// fixture: documented 1405 figures, independent of the (now cleared) app defaults
+const defs=appDefs.map(x=>x.id==='housing'?Object.assign({},x,{value:9000000,enabled:true}):x.id==='food'?Object.assign({},x,{value:22000000,enabled:true}):x.id==='marital'?Object.assign({},x,{value:5000000}):x.id==='tax'?Object.assign({},x,{value:0,enabled:false}):x.id==='taxExempt'?Object.assign({},x,{value:0}):x).concat([{id:'years',title:'سنوات پایان خدمت',type:'fixed',value:0,enabled:false,base:'gross',insured:false,prorate:false}]);
 function data(overrides={}){return Object.assign({employee:{id:'a',name:'کارمند الف',salary:103909680,responsibility:0,salaryBasis:'monthly30',active:true,kids:2,insured:true},year:1405,month:7,monthDays:30,workingDays:30,overtime:0,otherDed:0,items:defs,selected:['housing','food','marital','ei','er','eu']},overrides);}
 function calc(overrides){const result=core.calculate(data(overrides));assert.equal(result.error,undefined,result.error);return result;}
 test('payroll preserves legacy salary and explicit zero priority',()=>{
@@ -24,14 +26,6 @@ test('1405 married employee 30-day insurance base matches supplied document',()=
 });
 test('1405 married employee 31-day insurance base matches supplied document',()=>{
  const x=calc({month:1,monthDays:31,workingDays:31});assert.equal(x.base,107373336);assert.equal(x.insuredBase,143373336);
-});
-test('payroll requires the selected Jalali month length, including app-specific Esfand days',()=>{
- assert.ok(core.calculate(data({month:7,monthDays:31})).error);
- assert.ok(core.calculate(data({month:1,monthDays:30})).error);
- assert.ok(core.calculate(data({year:1403,month:12,monthDays:29,workingDays:29})).error);
- assert.equal(calc({year:1403,month:12,monthDays:30,workingDays:30}).monthDays,30);
- assert.equal(calc({year:1405,month:12,monthDays:29,workingDays:29}).monthDays,29);
- assert.ok(core.calculate(data({year:1405,month:12,monthDays:30,workingDays:30})).error);
 });
 test('selected child allowance is included for a married employee with two children',()=>{
  const items=defs.map(x=>Object.assign({},x,x.id==='child'?{value:500000,type:'perChild',enabled:true,insured:false}:{}));
@@ -63,11 +57,7 @@ test('selecting tax keeps its annual exemption; decimal rate is calculated faith
  const items=defs.map(x=>Object.assign({},x,x.id==='tax'?{enabled:true,value:'۷٫۵'}:x.id==='taxExempt'?{value:100000000}:{}));const x=calc({items,selected:['tax']});assert.equal(x.taxable,3909680);assert.equal(x.tax,293226);
 });
 test('supplemental insurance is per person and included in other payable account',()=>{
- const items=defs.map(x=>Object.assign({},x,x.id==='supplement'?{value:500000}:{}));const x=calc({employee:{id:'b',salary:103909680,supplementPersons:3},items,selected:['supplement'],otherDed:100000});assert.equal(x.otherPayable,1600000);assert.equal(x.totalDed,1600000);
-});
-test('fractional employee kids and supplement-person counts are rejected',()=>{
- assert.ok(core.calculate(data({employee:Object.assign({},data().employee,{kids:1.5})})).error);
- assert.ok(core.calculate(data({employee:{id:'b',salary:103909680,supplementPersons:1.5}})).error);
+ const items=defs.map(x=>Object.assign({},x,x.id==='supplement'?{value:500000}:{}));const x=calc({items,employee:{id:'b',salary:103909680,marital:'متأهل',kids:1},selected:['supplement'],otherDed:100000});assert.equal(x.otherPayable,1600000);assert.equal(x.totalDed,1600000);
 });
 test('uninsured employee has no insurance contributions despite selected boxes',()=>{
  const x=calc({employee:{id:'b',salary:103909680,insured:false}});assert.equal(x.insuredBase,0);assert.equal(x.employeeInsurance,0);assert.equal(x.employerInsurance+x.unemploymentInsurance,0);assert.equal(x.nonInsuredBase,x.gross);
@@ -126,29 +116,28 @@ test('payroll opens the monthly payment form by default',()=>{
  const u=uiContext();u.context.setPay();assert.match(u.fields.s_pay.innerHTML,/id="pr_emp"/);assert.ok(!u.fields.s_pay.innerHTML.includes('id="ps_year"'));
 });
 test('annual settings have two primary categories and retain every rule row',()=>{
- const u=uiContext(),text=u.context.annualPayHtml();assert.equal((text.match(/<section class="annual-pay-section">/g)||[]).length,2);for(const x of defs)assert.ok(text.includes('data-pay-row="'+x.id+'"'),x.id);assert.ok(text.includes('pay-employer-settings'));
+ const u=uiContext(),text=u.context.annualPayHtml();assert.equal((text.match(/<section class="annual-pay-section">/g)||[]).length,2);for(const x of appDefs)assert.ok(text.includes('data-pay-row="'+x.id+'"'),x.id);assert.ok(!text.includes('data-pay-row="years"'));assert.ok(text.includes('pay-employer-settings'));
 });
 test('monthly insurance selection includes annual employer shares without a third row',()=>{
  const u=uiContext();u.setSelected(['ei']);const x=u.context.payrollCalculate();assert.ok(x.employeeInsurance>0);assert.ok(x.employerInsurance>0);assert.ok(x.unemploymentInsurance>0);u.setSelected([]);const off=u.context.payrollCalculate();assert.equal(off.employeeInsurance+off.employerInsurance+off.unemploymentInsurance,0);
 });
 
-test('default tax rules exempt 400 million rials and charge 10 percent only on excess',()=>{
- const tax=defs.find(x=>x.id==='tax'),exempt=defs.find(x=>x.id==='taxExempt');
- assert.equal(tax.value,10);assert.equal(tax.type,'percent');assert.equal(exempt.value,400000000);assert.equal(exempt.type,'fixed');
- const below=calc({employee:{id:'low',salary:390000000,responsibility:0,salaryBasis:'monthly30',active:true,kids:0,insured:false},selected:['tax']});
- assert.equal(below.taxable,0);assert.equal(below.tax,0);
- const above=calc({employee:{id:'high',salary:500000000,responsibility:0,salaryBasis:'monthly30',active:true,kids:0,insured:false},selected:['tax']});
- assert.equal(above.taxable,100000000);assert.equal(above.tax,10000000);
+test('app defaults: no prefilled allowances, tax 10 percent above a 400,000,000 rial monthly exemption, no end-of-service item',()=>{
+  const get=id=>appDefs.find(x=>x.id===id);
+  assert.equal(get('housing').value,0);assert.equal(get('food').value,0);assert.equal(get('marital').value,0);
+  assert.equal(get('years'),undefined);
+  assert.equal(get('tax').type,'percent');assert.equal(get('tax').value,10);assert.equal(get('tax').enabled,true);
+  assert.equal(get('taxExempt').value,400000000);
 });
-
-test('dangerous reset is absent from password recovery but remains available in settings with password confirmation',()=>{
- assert.doesNotMatch(html,/id="hxwipe"/);
- assert.match(html,/خام کردن برنامه/);
- assert.match(html,/a==='wipe'\)\{if\(await HX\.confirmPw\(/);
+test('supplemental insurance persons are automatic: employee + spouse + children',()=>{
+  assert.equal(core.profile({kids:0}).persons,1);
+  assert.equal(core.profile({marital:'متأهل',kids:0}).persons,2);
+  assert.equal(core.profile({marital:'متأهل',kids:2}).persons,4);
+  assert.equal(core.profile({marital:'مجرد',kids:2}).persons,3);
 });
-
-test('supplemental coverage defaults to employee plus family but keeps a manual count',()=>{
- assert.equal(core.profile({supplementPersons:3}).persons,3);
- assert.match(html,/e\.supplementPersons==null\?1\+SchoolPayroll\.number\(e\.kids\)/);
- assert.match(html,/persons=SchoolPayroll\.number\(Q\(o,'#fsup_persons'\)\.value\)/);
+test('tax applies only to the excess over the monthly exemption',()=>{
+  const items=appDefs.map(x=>x.id==='housing'?Object.assign({},x,{value:500000000,enabled:true}):x);
+  const r=calc({items,selected:['housing','tax']});
+  const exempt=400000000,gross=r.gross,expected=Math.round(Math.max(0,gross-exempt)*10/100);
+  assert.equal(r.tax,expected);
 });

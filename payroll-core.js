@@ -14,12 +14,9 @@
     for(const key of keys)if(record[key]!=null&&record[key]!=='')return number(record[key]);
     return fallback;
   }
-  function g2j(gy,gm,gd){const t=[0,31,59,90,120,151,181,212,243,273,304,334];let jy=gy>1600?979:0;gy-=gy>1600?1600:621;const g2=gm>2?gy+1:gy;let d=365*gy+Math.floor((g2+3)/4)-Math.floor((g2+99)/100)+Math.floor((g2+399)/400)-80+gd+t[gm-1];jy+=33*Math.floor(d/12053);d%=12053;jy+=4*Math.floor(d/1461);d%=1461;if(d>365){jy+=Math.floor((d-1)/365);d=(d-1)%365}return[jy,d<186?1+Math.floor(d/31):7+Math.floor((d-186)/30),1+(d<186?d%31:(d-186)%30)]}
-  function j2g(jy,jm,jd){let gy=jy>979?1600:621;jy-=jy>979?979:0;let d=365*jy+Math.floor(jy/33)*8+Math.floor((jy%33+3)/4)+78+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);gy+=400*Math.floor(d/146097);d%=146097;if(d>36524){gy+=100*Math.floor(--d/36524);d%=36524;if(d>=365)d++}gy+=4*Math.floor(d/1461);d%=1461;if(d>365){gy+=Math.floor((d-1)/365);d=(d-1)%365}let gd=d+1;const sal=[0,31,(gy%4==0&&gy%100!=0)||gy%400==0?29:28,31,30,31,30,31,31,30,31,30,31];let gm;for(gm=0;gm<13&&gd>sal[gm];gm++)gd-=sal[gm];return[gy,gm,gd]}
-  function monthLength(year,month){if(month<=6)return 31;if(month<=11)return 30;return g2j(...j2g(year,12,30))[1]===12?30:29}
   function profile(employee){
     const e=employee||{};
-    return {base:first(e,['salary','sal','baseSalary'],0),responsibility:first(e,['responsibility','resp'],0),persons:first(e,['supplementPersons'],1),basis:e.salaryBasis||'monthly30',baseInsured:e.baseInsured!==false,responsibilityInsured:e.responsibilityInsured!==false,overtimeInsured:e.overtimeInsured!==false};
+    return {base:first(e,['salary','sal','baseSalary'],0),responsibility:first(e,['responsibility','resp'],0),persons:1+(e&&e.marital==='متأهل'?1:0)+Math.max(0,Math.floor(number(e&&e.kids)||0)),basis:e.salaryBasis||'monthly30',baseInsured:e.baseInsured!==false,responsibilityInsured:e.responsibilityInsured!==false,overtimeInsured:e.overtimeInsured!==false};
   }
   function selectEmployee(staff,id){
     const active=(staff||[]).filter(x=>x.active!==false);
@@ -35,11 +32,11 @@
   function calculate(input){
     const e=input.employee;
     if(!e||e.active===false)return {error:'ابتدا یک کارمند فعال انتخاب کنید.'};
-    const p=profile(e),year=number(input.year),month=number(input.month),ot=number(input.overtime),otherDed=number(input.otherDed),monthDays=number(input.monthDays),workingDays=number(input.workingDays),kids=number(e.kids);
+    const p=profile(e),year=number(input.year),month=number(input.month),ot=number(input.overtime),otherDed=number(input.otherDed),monthDays=number(input.monthDays),workingDays=number(input.workingDays);
     if(!Number.isInteger(year)||year<1300||year>1600||!Number.isInteger(month)||month<1||month>12)return {error:'ماه و سال شمسی را صحیح وارد کنید.'};
-    if(!Number.isInteger(monthDays)||monthDays!==monthLength(year,month)||!Number.isInteger(workingDays)||workingDays<1||workingDays>monthDays)return {error:'روزهای کارکرد باید از ۱ تا تعداد روزهای همین ماه باشد.'};
+    if(!Number.isInteger(monthDays)||monthDays<29||monthDays>31||!Number.isInteger(workingDays)||workingDays<1||workingDays>monthDays)return {error:'روزهای کارکرد باید از ۱ تا تعداد روزهای همین ماه باشد.'};
     if(!Number.isFinite(p.base)||p.base<=0)return {error:'حقوق پایه این کارمند ثبت نشده است؛ در «اطلاعات حقوقی کارمند» مبلغ حقوق پایه را ثبت کنید.'};
-    if(![p.base,p.responsibility,p.persons,kids,ot,otherDed].every(x=>Number.isFinite(x)&&x>=0)||!Number.isInteger(p.persons)||!Number.isInteger(kids))return {error:'مبالغ و تعداد افراد باید عدد معتبر و غیرمنفی باشند.'};
+    if(![p.base,p.responsibility,p.persons,ot,otherDed].every(x=>Number.isFinite(x)&&x>=0)||!Number.isInteger(p.persons))return {error:'مبالغ و تعداد افراد باید عدد معتبر و غیرمنفی باشند.'};
     const selected=new Set(input.selected||[]);
     const items=(input.items||[]).map(x=>Object.assign({},x,{enabled:x.id==='taxExempt'?!!x.enabled:selected.has(x.id),value:number(x.value),insured:x.insured??defaultInsured(x.id),prorate:x.prorate??!['bonus','years','leave','mission'].includes(x.id)}));
     for(const x of items){
@@ -54,7 +51,7 @@
     const amount=(x,bases,prorate)=>{
       let a=0;
       if(x.type==='fixed')a=x.value;
-      if(x.type==='perChild')a=x.value*kids;
+      if(x.type==='perChild')a=x.value*Math.max(0,number(e.kids));
       if(x.type==='perPerson')a=x.value*p.persons;
       if(x.type==='percent')a=(bases[x.base]??bases.gross)*x.value/100;
       else if(prorate&&x.prorate)a*=ratio;

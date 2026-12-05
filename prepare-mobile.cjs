@@ -2,7 +2,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=__dirname, out=path.join(root,'www');
 fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
-const assets=['index.html','card-wave-reference.png','setia-core.js','payroll-core.js','setia-symbol.png','sw.js','manifest.webmanifest','Vazirmatn.woff2','app-logo.png','brand-logo.png','header-logo.png','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const assets=['index.html','setia-core.js','payroll-core.js','setia-symbol.png','sw.js','manifest.webmanifest','Vazirmatn.woff2','app-logo.png','brand-logo.png','header-logo.png','icon-192.png','icon-512.png','apple-touch-icon.png'];
 function removeTagById(html,id,tagName){
  const start=html.indexOf(`id="${id}"`);if(start<0)return html;
  const tagStart=html.lastIndexOf('<',start);let depth=0,pos=tagStart;
@@ -27,16 +27,10 @@ for(const name of assets){
  const from=path.join(root,name);if(!fs.existsSync(from))continue;
  if(name==='index.html'){
   let html=fs.readFileSync(from,'utf8');
-  html=html.replace('<div class="card tabhid" data-tab="reports" id="t_reports"></div>','');
-  html=removeElementById(html,'reports-nav-wrap');
   html=removeTagById(html,'licenseGroup','details');
-  // On mobile Setia remains fully offline-capable but does not open report screens.
-  html=html.replace("const report=window.SetiaCore&&window.SetiaCore.reportIntent?window.SetiaCore.reportIntent(v):null;",'const report=null;');
-  html=html.replace(/<style id="sidebar-report-css">[\s\S]*?<\/style>/,'');
-  html=html.replace(/<style id="reports-nav-layout-fix">[\s\S]*?<\/style>/,'');
-  html=html.replace('</head>','<style id="mobile-report-guard">[data-tab="reports"],button[data-tb="reports"],#reports-nav-wrap{display:none!important}</style></head>');
+  // Mobile keeps the report screens (view only: print/Excel buttons are hidden by CSS).
   fs.writeFileSync(path.join(out,name),html);
  }else fs.copyFileSync(from,path.join(out,name));
 }
 const iconDir=path.join(root,'windows-icons');if(fs.existsSync(iconDir))fs.cpSync(iconDir,path.join(out,'windows-icons'),{recursive:true});
-console.log('Mobile assets prepared from the current main version; report screens and navigation excluded.');
+console.log('Mobile assets prepared from the current main version; reports included (view only).');
